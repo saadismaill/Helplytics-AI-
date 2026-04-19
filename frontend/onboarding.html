@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HelpHub AI - Onboarding</title>
+  <link rel="stylesheet" href="./css/styles.css">
+  <style>
+    .onboarding-container { max-width: 600px; margin: 40px auto; }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .skill-tag { 
+      background: var(--color-bg-alt); border: 1px solid #E2E8F0; 
+      padding: 6px 12px; border-radius: 9999px; font-size: 0.875rem;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .skill-tag.selected { background: var(--color-primary-light); border-color: var(--color-primary); color: var(--color-primary-dark); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="navbar">
+      <a href="index.html" class="nav-brand">
+        <div class="brand-icon">H</div>
+        HelpHub AI
+      </a>
+    </nav>
+
+    <main class="onboarding-container dark-card">
+      <h1>Let's set up your profile</h1>
+      <p class="mb-8">Tell us what you're good at and what you want to learn so we can match you properly.</p>
+
+      <form id="onboarding-form">
+        <div class="form-group">
+          <label class="form-label" style="color: white;">Location</label>
+          <input type="text" id="location" class="form-input" placeholder="e.g. Karachi, Remote">
+        </div>
+        
+        <div class="form-group mt-4">
+          <label class="form-label" style="color: white;">Select Skills you know or want to learn</label>
+          <div class="skill-tags" id="skills-container">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-4" style="width: 100%;">Complete Profile</button>
+      </form>
+    </main>
+  </div>
+
+  <script src="./js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!api.getToken()) {
+        window.location.href = 'auth.html';
+        return;
+      }
+
+      const skillsList = ['JavaScript', 'React', 'Python', 'UX Design', 'Figma', 'Node.js', 'Data Analysis', 'HTML/CSS', 'Interview Prep', 'Career Advice'];
+      const container = document.getElementById('skills-container');
+      const selectedSkills = new Set();
+      
+      skillsList.forEach(skill => {
+        const span = document.createElement('span');
+        span.className = 'skill-tag';
+        span.textContent = skill;
+        span.onclick = () => {
+          if (selectedSkills.has(skill)) {
+            selectedSkills.delete(skill);
+            span.classList.remove('selected');
+          } else {
+            selectedSkills.add(skill);
+            span.classList.add('selected');
+          }
+        };
+        container.appendChild(span);
+      });
+
+      document.getElementById('onboarding-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        // Since we are mocking updating user profile
+        // Ideally we'd hit PUT /api/users/:id but for the scope, we proceed to dashboard
+        window.location.href = 'dashboard.html';
+      });
+    });
+  </script>
+</body>
+</html>

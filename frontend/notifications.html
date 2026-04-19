@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HelpHub AI - Notifications</title>
+  <link rel="stylesheet" href="./css/styles.css">
+  <style>
+    .notification-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px; border-bottom: 1px solid #F1F5F9;
+    }
+    .notification-item:last-child { border-bottom: none; }
+    .notification-badge { 
+      padding: 4px 12px; background: #F8FAFC; border-radius: 9999px; 
+      font-size: 0.75rem; font-weight: 500; border: 1px solid #E2E8F0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="navbar">
+      <a href="index.html" class="nav-brand"><div class="brand-icon">H</div> HelpHub AI</a>
+      <div class="nav-links">
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+        <a href="explore.html" class="nav-link">Explore</a>
+        <a href="notifications.html" class="nav-link active">Notifications</a>
+      </div>
+    </nav>
+
+    <div class="dark-card" style="padding: 40px; margin-bottom: 32px;">
+      <h1 class="mb-2 text-uppercase" style="font-size: 1rem; letter-spacing: 1px;">Notifications</h1>
+      <h2 style="color:white; font-size: 3rem; line-height: 1.1; margin-bottom: 16px;">Stay updated on requests, helpers, and trust signals.</h2>
+    </div>
+
+    <main class="card mb-8">
+      <h3 class="mb-4 text-sm text-uppercase text-light">Live Updates</h3>
+      <h2 class="mb-6">Notification feed</h2>
+      
+      <div id="notifications-list">
+        <!-- Mock Notifications based on the provided screenshots -->
+        <div class="notification-item">
+          <div>
+            <h4 class="mb-1">"Need help" was marked as solved</h4>
+            <p class="text-sm text-light">Status • Just now</p>
+          </div>
+          <span class="notification-badge" style="color:var(--color-primary-dark); font-weight: 600;">Unread</span>
+        </div>
+        
+        <div class="notification-item">
+          <div>
+            <h4 class="mb-1">Ayesha Khan offered help on "Need help"</h4>
+            <p class="text-sm text-light">Match • Just now</p>
+          </div>
+          <span class="notification-badge" style="color:var(--color-primary-dark); font-weight: 600;">Unread</span>
+        </div>
+        
+        <div class="notification-item">
+          <div>
+            <h4 class="mb-1">Your request "Need help" is now live in the community feed</h4>
+            <p class="text-sm text-light">Request • Just now</p>
+          </div>
+          <span class="notification-badge" style="color:var(--color-primary-dark); font-weight: 600;">Unread</span>
+        </div>
+        
+        <div class="notification-item">
+          <div>
+            <h4 class="mb-1">Your trust score increased after a solved request</h4>
+            <p class="text-sm text-light">Reputation • 1 hr ago</p>
+          </div>
+          <span class="notification-badge" style="color:var(--color-primary-dark); font-weight: 600;">Unread</span>
+        </div>
+        
+        <div class="notification-item">
+          <div>
+            <h4 class="mb-1" style="font-weight: 400;">AI Center detected rising demand for interview prep</h4>
+            <p class="text-sm text-light">Insight • Today</p>
+          </div>
+          <span class="notification-badge" style="color:var(--color-text-light);">Read</span>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="./js/api.js"></script>
+  <script>
+    if (!api.getToken()) {
+      window.location.href = 'auth.html';
+    }
+  </script>
+</body>
+</html>

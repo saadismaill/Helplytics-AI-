@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HelpHub AI - Leaderboard</title>
+  <link rel="stylesheet" href="./css/styles.css">
+  <style>
+    .leaderboard-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+    @media (max-width: 768px) { .leaderboard-layout { grid-template-columns: 1fr; } }
+    .ranking-item { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid #F1F5F9; }
+    .ranking-item:last-child { border-bottom: none; }
+    .rank-circle { width: 40px; height: 40px; border-radius: 50%; background: var(--color-primary-dark); color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    .progress-bar { height: 8px; background: #E2E8F0; border-radius: 4px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; background: var(--color-primary); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="navbar">
+      <a href="index.html" class="nav-brand"><div class="brand-icon">H</div> HelpHub AI</a>
+      <div class="nav-links">
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+        <a href="explore.html" class="nav-link">Explore</a>
+        <a href="leaderboard.html" class="nav-link active">Leaderboard</a>
+      </div>
+    </nav>
+
+    <div class="dark-card" style="padding: 40px; margin-bottom: 32px;">
+      <h1 class="mb-2 text-uppercase" style="font-size: 1rem; letter-spacing: 1px;">Leaderboard</h1>
+      <h2 style="color:white; font-size: 3rem; line-height: 1.1; margin-bottom: 16px;">Recognize the people who keep the community moving.</h2>
+      <p style="color: #94A3B8;">Trust score, contribution count, and badges create visible momentum for reliable helpers.</p>
+    </div>
+
+    <main class="leaderboard-layout mb-8">
+      <!-- Top Helpers -->
+      <div class="card">
+        <h3 class="mb-4 text-sm text-uppercase text-light">Top Helpers</h3>
+        <h2 class="mb-6">Rankings</h2>
+        <div id="rankings-list">
+          <p>Loading leaderboard...</p>
+        </div>
+      </div>
+
+      <!-- Badge System -->
+      <div class="card">
+        <h3 class="mb-4 text-sm text-uppercase text-light">Badge System</h3>
+        <h2 class="mb-6">Trust and achievement</h2>
+        
+        <div id="badges-list">
+          <!-- Dynamically loaded -->
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="./js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const users = await api.users.getLeaderboard();
+        const rankingsList = document.getElementById('rankings-list');
+        const badgesList = document.getElementById('badges-list');
+        
+        rankingsList.innerHTML = '';
+        badgesList.innerHTML = '';
+
+        users.forEach((user, index) => {
+          // Ranking
+          rankingsList.innerHTML += `
+            <div class="ranking-item">
+              <div class="d-flex items-center gap-4">
+                <div class="rank-circle">#${index + 1}</div>
+                <div>
+                  <h4 style="font-size: 1.125rem;"><a href="profile.html?id=${user._id}" style="color: inherit;">${user.name}</a></h4>
+                  <p class="text-sm text-light">${user.skills.join(', ') || 'Community Helper'}</p>
+                </div>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-weight: 600;">${user.trustScore}%</div>
+                <div class="text-sm text-light">${user.contributions} contributions</div>
+              </div>
+            </div>
+          `;
+
+          // Badges overview
+          if (index < 3) {
+            let roleBadges = user.badges.length > 0 ? user.badges.join(' • ') : 'Code Rescuer • Bug Hunter';
+            badgesList.innerHTML += `
+              <div class="mb-6">
+                <h4>${user.name}</h4>
+                <p class="text-sm text-light mb-2">${roleBadges}</p>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: ${user.trustScore}%;"></div>
+                </div>
+              </div>
+            `;
+          }
+        });
+      } catch (err) {
+        document.getElementById('rankings-list').innerHTML = '<p class="text-danger">Failed to load leaderboard.</p>';
+      }
+    });
+  </script>
+</body>
+</html>

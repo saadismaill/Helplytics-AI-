@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HelpHub AI - Connect, Learn, Grow</title>
+  <meta name="description" content="AI-powered community platform connecting people who need help with skilled experts.">
+  <link rel="stylesheet" href="./css/styles.css">
+  <style>
+    .hero {
+      text-align: center;
+      padding: 100px 0 80px;
+    }
+    .hero h1 {
+      font-size: 3.5rem;
+      color: var(--color-text-dark);
+      margin-bottom: 24px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      font-size: 1.25rem;
+      color: var(--color-text-light);
+      max-width: 600px;
+      margin: 0 auto 40px;
+    }
+    .stats-section {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      margin-top: 60px;
+      flex-wrap: wrap;
+    }
+    .stat-card {
+      text-align: center;
+      padding: 32px;
+      min-width: 200px;
+    }
+    .stat-card h3 {
+      font-size: 2.5rem;
+      color: var(--color-primary);
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="navbar">
+      <a href="index.html" class="nav-brand">
+        <div class="brand-icon">H</div>
+        HelpHub AI
+      </a>
+      <div class="nav-links">
+        <a href="explore.html" class="nav-link">Explore</a>
+        <a href="leaderboard.html" class="nav-link">Leaderboard</a>
+        <a href="auth.html" class="btn btn-secondary">Login</a>
+        <a href="auth.html?mode=signup" class="btn btn-primary">Sign Up</a>
+      </div>
+    </nav>
+
+    <main class="hero">
+      <h1>Turn stuck moments into momentum.</h1>
+      <p>An AI-powered community where learners find answers and experts build their reputation. Need help? Can help? This is your platform.</p>
+      
+      <div class="d-flex justify-center gap-4" style="justify-content: center;">
+        <a href="auth.html?mode=signup&role=NeedHelp" class="btn btn-primary" style="padding: 16px 32px; font-size: 1.125rem;">I need help</a>
+        <a href="auth.html?mode=signup&role=CanHelp" class="btn btn-secondary" style="padding: 16px 32px; font-size: 1.125rem;">I can help</a>
+      </div>
+
+      <div class="stats-section">
+        <div class="card stat-card">
+          <h3>2.5k+</h3>
+          <p class="text-sm">Requests Solved</p>
+        </div>
+        <div class="card stat-card">
+          <h3>500+</h3>
+          <p class="text-sm">Active Helpers</p>
+        </div>
+        <div class="card stat-card">
+          <h3>100%</h3>
+          <p class="text-sm">Community Powered</p>
+        </div>
+      </div>
+    </main>
+  </div>
+  
+  <script src="./js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const token = api.getToken();
+      if (token) {
+        // Change Navigation if logged in
+        const navLinks = document.querySelector('.nav-links');
+        navLinks.innerHTML = `
+          <a href="dashboard.html" class="nav-link">Dashboard</a>
+          <a href="explore.html" class="nav-link">Explore</a>
+          <a href="create-request.html" class="btn btn-primary">Create Request</a>
+        `;
+      }
+    });
+  </script>
+</body>
+</html>

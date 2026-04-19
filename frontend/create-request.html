@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HelpHub AI - Create Request</title>
+  <link rel="stylesheet" href="./css/styles.css">
+  <style>
+    .create-layout {
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 32px;
+    }
+    @media (max-width: 768px) {
+      .create-layout { grid-template-columns: 1fr; }
+    }
+    .ai-assistant {
+      border: 1px solid var(--color-primary-light);
+      background: linear-gradient(180deg, #FFFFFF 0%, #FAFAFA 100%);
+    }
+    .ai-row {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      padding: 12px 0; border-bottom: 1px solid #F1F5F9;
+    }
+    .ai-row:last-child { border-bottom: none; }
+    .ai-label { color: var(--color-text-light); font-size: 0.875rem; }
+    .ai-val { color: var(--color-text-dark); font-weight: 500; font-size: 0.875rem; text-align: right; flex: 1; padding-left: 16px;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="navbar">
+      <a href="index.html" class="nav-brand"><div class="brand-icon">H</div> HelpHub AI</a>
+      <div class="nav-links">
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+        <a href="explore.html" class="nav-link">Explore</a>
+        <a href="create-request.html" class="btn btn-primary">Create Request</a>
+      </div>
+    </nav>
+
+    <div class="dark-card">
+      <h1 style="color:white; font-size: 1rem; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px;">Create Request</h1>
+      <h2 style="color:white; font-size: 2.5rem;">Turn a rough problem into a clear help request.</h2>
+      <p>Use built-in AI suggestions for category, urgency, tags, and a stronger description rewrite.</p>
+    </div>
+
+    <main class="create-layout mb-8">
+      <!-- Form -->
+      <form class="card" id="request-form">
+        <div class="form-group">
+          <label class="form-label">Title</label>
+          <input type="text" id="title" class="form-input" required placeholder="Need review on my JavaScript quiz app before submission">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea id="description" class="form-textarea" rows="6" required placeholder="Explain the challenge, your current progress, deadline, and what kind of help would be useful..."></textarea>
+        </div>
+        <div class="d-flex gap-4">
+          <div class="form-group" style="flex:1;">
+            <label class="form-label">Tags (comma separated)</label>
+            <input type="text" id="tags" class="form-input" placeholder="JavaScript, Debugging">
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label class="form-label">Category</label>
+            <select id="category" class="form-select">
+              <option value="General">General</option>
+              <option value="Web Development">Web Development</option>
+              <option value="Design">Design</option>
+              <option value="Career">Career</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="width: 50%;">
+          <label class="form-label">Urgency</label>
+          <select id="urgency" class="form-select">
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+          </select>
+        </div>
+        <div class="d-flex gap-4 mt-4">
+          <button type="button" id="ai-btn" class="btn btn-secondary">Get AI Suggestions</button>
+          <button type="submit" id="submit-btn" class="btn btn-primary">Publish request</button>
+        </div>
+      </form>
+
+      <!-- AI Panel -->
+      <aside class="card ai-assistant">
+        <h3 class="mb-4" style="font-size: 1.5rem;">Smart request guidance</h3>
+        <div class="ai-row">
+          <span class="ai-label">Suggested category</span>
+          <span class="ai-val" id="ai-cat">None</span>
+        </div>
+        <div class="ai-row">
+          <span class="ai-label">Detected urgency</span>
+          <span class="ai-val" id="ai-urg">None</span>
+        </div>
+        <div class="ai-row">
+          <span class="ai-label">Suggested tags</span>
+          <span class="ai-val" id="ai-tags">Add more detail for smarter tags</span>
+        </div>
+        <div class="ai-row">
+          <span class="ai-label">Rewrite suggestion</span>
+          <span class="ai-val" id="ai-rewrite" style="font-weight: 400; color: #475569;">Start describing the challenge to generate a stronger version.</span>
+        </div>
+        <button id="apply-ai-btn" class="btn btn-primary text-sm mt-4" style="width: 100%; display: none;">Apply Suggestions</button>
+      </aside>
+    </main>
+  </div>
+
+  <script src="./js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!api.getToken()) {
+        window.location.href = 'auth.html'; return;
+      }
+
+      const aiBtn = document.getElementById('ai-btn');
+      const applyAiBtn = document.getElementById('apply-ai-btn');
+      const titleInput = document.getElementById('title');
+      const descInput = document.getElementById('description');
+      
+      let aiSuggestions = null;
+
+      aiBtn.addEventListener('click', async () => {
+        const title = titleInput.value;
+        const description = descInput.value;
+        
+        if(!title || !description) {
+          alert('Please fill out the title and description first.');
+          return;
+        }
+
+        aiBtn.textContent = 'Thinking...';
+        aiBtn.disabled = true;
+
+        try {
+          aiSuggestions = await api.ai.suggest({ title, description });
+          document.getElementById('ai-cat').textContent = aiSuggestions.category;
+          document.getElementById('ai-urg').textContent = aiSuggestions.urgency;
+          document.getElementById('ai-tags').textContent = aiSuggestions.tags.join(', ');
+          document.getElementById('ai-rewrite').textContent = aiSuggestions.rewriteSuggestion;
+          applyAiBtn.style.display = 'block';
+        } catch(err) {
+          alert('AI Error: ' + err.message);
+        } finally {
+          aiBtn.textContent = 'Get AI Suggestions';
+          aiBtn.disabled = false;
+        }
+      });
+
+      applyAiBtn.addEventListener('click', () => {
+        if(aiSuggestions) {
+          document.getElementById('category').value = aiSuggestions.category;
+          document.getElementById('urgency').value = aiSuggestions.urgency;
+          document.getElementById('tags').value = aiSuggestions.tags.join(', ');
+          descInput.value = aiSuggestions.rewriteSuggestion;
+          alert('Applied AI suggestions!');
+        }
+      });
+
+      document.getElementById('request-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const submitBtn = document.getElementById('submit-btn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Publishing...';
+
+        const payload = {
+          title: titleInput.value,
+          description: descInput.value,
+          tags: document.getElementById('tags').value.split(',').map(s=>s.trim()).filter(s=>s),
+          category: document.getElementById('category').value,
+          urgency: document.getElementById('urgency').value
+        };
+
+        try {
+          const res = await api.requests.create(payload);
+          window.location.href = `request-detail.html?id=${res._id}`;
+        } catch(err) {
+          alert(err.message);
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Publish request';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

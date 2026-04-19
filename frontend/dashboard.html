@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HelpHub AI - Dashboard</title>
+  <link rel="stylesheet" href="./css/styles.css">
+  <style>
+    .dashboard-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;
+    }
+    .stat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; margin-bottom: 32px; }
+    .request-list { display: flex; flex-direction: column; gap: 16px; }
+    .request-item { display: flex; justify-content: space-between; align-items: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="navbar">
+      <a href="index.html" class="nav-brand">
+        <div class="brand-icon">H</div>
+        HelpHub AI
+      </a>
+      <div class="nav-links">
+        <a href="dashboard.html" class="nav-link active">Dashboard</a>
+        <a href="explore.html" class="nav-link">Explore</a>
+        <a href="create-request.html" class="btn btn-primary">Create Request</a>
+        <a href="#" id="logout-btn" class="nav-link">Logout</a>
+      </div>
+    </nav>
+
+    <main>
+      <div class="dashboard-header">
+        <div>
+          <h1 class="mb-1" id="user-greeting">Welcome back!</h1>
+          <p class="text-sm" style="color: var(--color-text-light);">Here's what's happening in your community today.</p>
+        </div>
+      </div>
+
+      <div class="stat-cards">
+        <div class="card">
+          <h3 style="color: var(--color-text-light); font-size: 0.875rem;" class="mb-2">Your Trust Score</h3>
+          <h2 style="font-size: 2rem; color: var(--color-primary);" id="trust-score">100%</h2>
+        </div>
+        <div class="card">
+          <h3 style="color: var(--color-text-light); font-size: 0.875rem;" class="mb-2">Active Requests</h3>
+          <h2 style="font-size: 2rem;">2</h2>
+        </div>
+        <div class="card">
+          <h3 style="color: var(--color-text-light); font-size: 0.875rem;" class="mb-2">People Helped</h3>
+          <h2 style="font-size: 2rem;">5</h2>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="card">
+          <h3 class="mb-4">Quick Actions</h3>
+          <a href="explore.html" class="btn btn-secondary d-flex justify-between items-center mb-2" style="width: 100%;">
+            Browse recent requests <span>→</span>
+          </a>
+          <a href="create-request.html" class="btn btn-primary d-flex justify-between items-center mb-2" style="width: 100%;">
+            Ask for help <span>→</span>
+          </a>
+          <a href="leaderboard.html" class="nav-link text-sm mt-4" style="display:block;">View Top Helpers</a>
+        </div>
+        
+        <div class="card">
+          <h3 class="mb-4">Recent Activity</h3>
+          <div class="request-list" id="recent-requests">
+            <!-- Dynamically populated -->
+            <p>Loading requests...</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="./js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (!api.getToken()) {
+        window.location.href = 'auth.html';
+        return;
+      }
+
+      const user = api.getUser();
+      if(user) document.getElementById('user-greeting').textContent = `Welcome back, ${user.name}!`;
+
+      document.getElementById('logout-btn').addEventListener('click', () => {
+        api.clearToken();
+        api.clearUser();
+        window.location.href = 'index.html';
+      });
+
+      // Fetch requests
+      try {
+        const requests = await api.requests.getAll();
+        const container = document.getElementById('recent-requests');
+        container.innerHTML = '';
+
+        if(requests.length === 0) {
+          container.innerHTML = '<p>No recent requests in the community. Be the first to ask!</p>';
+        }
+
+        requests.slice(0, 5).forEach(req => {
+          container.innerHTML += `
+            <div class="card request-item" style="padding: 16px;">
+              <div>
+                <div class="d-flex items-center gap-2 mb-1">
+                  <span class="badge ${req.urgency === 'High' ? 'badge-warning' : 'badge-primary'}">${req.category}</span>
+                  <span class="text-sm" style="color: var(--color-text-light);">${req.status}</span>
+                </div>
+                <h4 style="font-size: 1rem; margin-bottom: 4px;">${req.title}</h4>
+                <p class="text-sm" style="color: var(--color-text-light);">${req.creator ? req.creator.name : 'Unknown User'}</p>
+              </div>
+              <a href="request-detail.html?id=${req._id}" class="btn btn-secondary">View</a>
+            </div>
+          `;
+        });
+      } catch (err) {
+        document.getElementById('recent-requests').innerHTML = '<p style="color: red;">Failed to load requests.</p>';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HelpHub AI - Messages</title>
+  <link rel="stylesheet" href="./css/styles.css">
+  <style>
+    .chat-layout { display: grid; grid-template-columns: 300px 1fr; border: 1px solid #E2E8F0; border-radius: 12px; overflow: hidden; background: white; height: 600px; }
+    @media (max-width: 768px) { .chat-layout { grid-template-columns: 1fr; } .chat-sidebar { display: none; } }
+    .chat-sidebar { border-right: 1px solid #E2E8F0; background: #FAFAFA; overflow-y: auto; }
+    .chat-contact { padding: 16px; border-bottom: 1px solid #E2E8F0; cursor: pointer; transition: background 0.2s; }
+    .chat-contact:hover { background: #F1F5F9; }
+    .chat-contact.active { background: var(--color-primary-light); }
+    .chat-window { display: flex; flex-direction: column; background: white; }
+    .chat-header { padding: 16px; border-bottom: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between; }
+    .chat-messages { flex: 1; padding: 24px; overflow-y: auto; background: #FDF9F3; display: flex; flex-direction: column; gap: 16px; }
+    .msg-bubble { max-width: 70%; padding: 12px 16px; border-radius: 16px; font-size: 0.875rem; }
+    .msg-left { background: white; border: 1px solid #E2E8F0; align-self: flex-start; border-bottom-left-radius: 4px; }
+    .msg-right { background: var(--color-primary); color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .chat-input { padding: 16px; border-top: 1px solid #E2E8F0; display: flex; gap: 12px; background: white; }
+    .chat-input input { flex: 1; padding: 12px; border: 1px solid #E2E8F0; border-radius: 24px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="navbar mb-6">
+      <a href="index.html" class="nav-brand"><div class="brand-icon">H</div> HelpHub AI</a>
+      <div class="nav-links">
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+        <a href="explore.html" class="nav-link">Explore</a>
+        <a href="notifications.html" class="nav-link">Notifications</a>
+      </div>
+    </nav>
+
+    <main class="chat-layout mb-8">
+      <aside class="chat-sidebar">
+        <div style="padding: 16px; border-bottom: 1px solid #E2E8F0;">
+          <h3 style="font-size: 1rem;">Messages</h3>
+        </div>
+        <div class="chat-contact active">
+          <h4>Ayesha Khan</h4>
+          <p class="text-sm text-light">Sure, I can help with that!</p>
+        </div>
+        <div class="chat-contact">
+          <h4>Hassan Ali</h4>
+          <p class="text-sm text-light">Let's schedule a call tomorrow.</p>
+        </div>
+      </aside>
+
+      <div class="chat-window">
+        <header class="chat-header">
+          <h3 style="font-size: 1rem;">Ayesha Khan</h3>
+          <span class="badge badge-success">Online</span>
+        </header>
+
+        <div class="chat-messages" id="messages-container">
+          <div class="msg-bubble msg-left">
+            Hey! I saw your request for Figma review. I have some time this evening to check it out.
+          </div>
+          <div class="msg-bubble msg-right">
+            That would be amazing, thank you! I'm mostly struggling with the visual hierarchy.
+          </div>
+          <div class="msg-bubble msg-left">
+            No problem. I'll take a look and send you some comments. Can you share the link?
+          </div>
+        </div>
+
+        <form class="chat-input" id="chat-form">
+          <input type="text" id="chat-val" placeholder="Type a message..." required>
+          <button type="submit" class="btn btn-primary" style="border-radius: 24px;">Send</button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script src="./js/api.js"></script>
+  <script>
+    if (!api.getToken()) { window.location.href = 'auth.html'; }
+
+    const chatForm = document.getElementById('chat-form');
+    const msgContainer = document.getElementById('messages-container');
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chat-val');
+      if (input.value.trim() !== '') {
+        const div = document.createElement('div');
+        div.className = 'msg-bubble msg-right';
+        div.textContent = input.value;
+        msgContainer.appendChild(div);
+        input.value = '';
+        msgContainer.scrollTop = msgContainer.scrollHeight;
+      }
+    });
+  </script>
+</body>
+</html>

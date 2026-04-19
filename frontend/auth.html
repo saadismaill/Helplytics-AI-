@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HelpHub AI - Authentication</title>
+  <link rel="stylesheet" href="./css/styles.css">
+  <style>
+    .auth-container {
+      max-width: 400px;
+      margin: 80px auto;
+    }
+    .auth-toggle {
+      display: flex;
+      margin-bottom: 24px;
+      background: #F1F5F9;
+      border-radius: 9999px;
+      padding: 4px;
+    }
+    .auth-toggle button {
+      flex: 1;
+      padding: 8px 0;
+      border: none;
+      background: transparent;
+      border-radius: 9999px;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--color-text-light);
+    }
+    .auth-toggle button.active {
+      background: white;
+      color: var(--color-text-dark);
+      box-shadow: var(--shadow-sm);
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="navbar">
+      <a href="index.html" class="nav-brand">
+        <div class="brand-icon">H</div>
+        HelpHub AI
+      </a>
+    </nav>
+
+    <main class="auth-container card">
+      <h2 id="auth-title" class="mb-6 text-center">Welcome back</h2>
+      
+      <div class="auth-toggle">
+        <button id="toggle-login" class="active">Login</button>
+        <button id="toggle-signup">Sign Up</button>
+      </div>
+
+      <form id="auth-form">
+        <div id="signup-fields" class="hidden">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input type="text" id="name" class="form-input" placeholder="e.g. Hassan Ali">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Role</label>
+            <select id="role" class="form-select">
+              <option value="Need Help">I mainly need help</option>
+              <option value="Can Help">I mainly can help</option>
+              <option value="Both">I need and can help</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" id="email" class="form-input" required placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" id="password" class="form-input" required placeholder="••••••••">
+        </div>
+
+        <div id="error-msg" class="mb-4 text-sm" style="color: var(--color-danger); display: none;"></div>
+        
+        <button type="submit" id="submit-btn" class="btn btn-primary" style="width: 100%;">Login</button>
+      </form>
+    </main>
+  </div>
+
+  <script src="./js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const isSignupMode = urlParams.get('mode') === 'signup';
+      const roleParam = urlParams.get('role');
+      
+      let mode = isSignupMode ? 'signup' : 'login';
+      
+      const toggleLogin = document.getElementById('toggle-login');
+      const toggleSignup = document.getElementById('toggle-signup');
+      const signupFields = document.getElementById('signup-fields');
+      const authTitle = document.getElementById('auth-title');
+      const submitBtn = document.getElementById('submit-btn');
+      const roleSelect = document.getElementById('role');
+      const form = document.getElementById('auth-form');
+      const errorMsg = document.getElementById('error-msg');
+
+      if (roleParam) roleSelect.value = roleParam;
+
+      function updateUI() {
+        if (mode === 'login') {
+          toggleLogin.classList.add('active');
+          toggleSignup.classList.remove('active');
+          signupFields.classList.add('hidden');
+          authTitle.textContent = 'Welcome back';
+          submitBtn.textContent = 'Login';
+        } else {
+          toggleSignup.classList.add('active');
+          toggleLogin.classList.remove('active');
+          signupFields.classList.remove('hidden');
+          authTitle.textContent = 'Join the community';
+          submitBtn.textContent = 'Create Account';
+        }
+        errorMsg.style.display = 'none';
+      }
+
+      toggleLogin.addEventListener('click', () => { mode = 'login'; updateUI(); });
+      toggleSignup.addEventListener('click', () => { mode = 'signup'; updateUI(); });
+      
+      updateUI();
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Processing...';
+        
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        
+        try {
+          let res;
+          if (mode === 'login') {
+            res = await api.auth.login({ email, password });
+          } else {
+            const name = document.getElementById('name').value;
+            const role = document.getElementById('role').value;
+            res = await api.auth.register({ name, email, password, role });
+          }
+          
+          api.setToken(res.token);
+          api.setUser(res.user);
+          
+          if (mode === 'signup') {
+            window.location.href = 'onboarding.html';
+          } else {
+            window.location.href = 'dashboard.html';
+          }
+        } catch (err) {
+          errorMsg.textContent = err.message;
+          errorMsg.style.display = 'block';
+        } finally {
+          submitBtn.disabled = false;
+          updateUI();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

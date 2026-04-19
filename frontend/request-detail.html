@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HelpHub AI - Request Detail</title>
+  <link rel="stylesheet" href="./css/styles.css">
+  <style>
+    .detail-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 32px;
+    }
+    @media (max-width: 768px) {
+      .detail-layout { grid-template-columns: 1fr; }
+    }
+    .helper-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 0; border-bottom: 1px solid #F1F5F9;
+    }
+    .helper-item:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="navbar">
+      <a href="index.html" class="nav-brand"><div class="brand-icon">H</div> HelpHub AI</a>
+      <div class="nav-links">
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+        <a href="explore.html" class="nav-link">Explore</a>
+      </div>
+    </nav>
+
+    <div class="dark-card" style="padding: 40px; margin-bottom: 32px;">
+      <div id="req-badges" class="d-flex items-center gap-2 mb-2"></div>
+      <h1 id="req-title" style="color:white; font-size: 2.5rem;">Loading...</h1>
+      <p id="req-desc-short" style="color: #94A3B8;"></p>
+    </div>
+
+    <main class="detail-layout mb-8">
+      <!-- Main Content -->
+      <div>
+        <div class="card mb-4" style="background: linear-gradient(135deg, rgba(204,251,241,0.2) 0%, rgba(255,255,255,1) 100%);">
+          <h3 class="text-sm mb-2" style="color: var(--color-primary); text-transform: uppercase;">AI Summary</h3>
+          <p class="text-sm" id="req-ai-summary" style="color: var(--color-text-light);">Loading AI insights...</p>
+        </div>
+
+        <div class="card mb-4">
+          <h3 class="mb-4">Full Description</h3>
+          <p id="req-desc" style="white-space: pre-wrap; font-size: 1rem;"></p>
+          <div class="mt-4" id="req-tags"></div>
+        </div>
+
+        <div class="card d-flex items-center justify-between" id="actions-card">
+          <h3 class="mb-0 text-sm">Actions</h3>
+          <div class="d-flex gap-2" id="action-btns"></div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div>
+        <div class="card mb-4">
+          <h3 class="mb-2 text-sm text-uppercase text-light">Requester</h3>
+          <p id="req-creator" class="font-weight-500 mb-2"></p>
+          <div class="d-flex justify-between items-center">
+            <span class="text-sm text-light">Needs Help</span>
+            <a href="messaging.html" class="btn btn-secondary text-sm">Message</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="mb-4 text-sm text-uppercase text-light">Helpers</h3>
+          <p class="mb-4" style="font-size: 1.125rem;">People ready to support</p>
+          <div id="helpers-list">
+            <!-- Dynamically loaded -->
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="./js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const reqId = urlParams.get('id');
+
+      if (!reqId) {
+        window.location.href = 'explore.html';
+        return;
+      }
+
+      try {
+        const requests = await api.requests.getAll();
+        const request = requests.find(r => r._id === reqId);
+        
+        if(!request) throw new Error('Request not found');
+
+        document.getElementById('req-title').textContent = request.title;
+        document.getElementById('req-desc-short').textContent = request.description.substring(0, 100) + '...';
+        document.getElementById('req-desc').textContent = request.description;
+        
+        document.getElementById('req-badges').innerHTML = `
+          <span class="badge badge-primary">${request.category}</span>
+          <span class="badge ${request.urgency === 'High' ? 'badge-warning' : 'badge-secondary'}">${request.urgency}</span>
+          <span class="badge ${request.status === 'Solved' ? 'badge-success' : ''}">${request.status}</span>
+        `;
+
+        document.getElementById('req-tags').innerHTML = request.tags.map(t => `<span class="badge badge-secondary mr-2">${t}</span>`).join(' ');
+        
+        document.getElementById('req-creator').textContent = request.creator ? request.creator.name : 'Unknown';
+        
+        document.getElementById('req-ai-summary').textContent = `This request is regarding ${request.category} topics, with a ${request.urgency.toLowerCase()} urgency priority. The user is focusing on: ${request.tags.join(', ')}.`;
+
+        const actionBtns = document.getElementById('action-btns');
+        const currentUser = api.getUser();
+        
+        if (currentUser) {
+          if (request.creator && currentUser.id === request.creator._id) {
+            // Owner actions
+            if(request.status === 'Open') {
+              const markSolvedBtn = document.createElement('button');
+              markSolvedBtn.className = 'btn btn-secondary';
+              markSolvedBtn.textContent = 'Mark as solved';
+              markSolvedBtn.onclick = async () => {
+                await api.requests.update(reqId, { status: 'Solved' });
+                window.location.reload();
+              };
+              actionBtns.appendChild(markSolvedBtn);
+            }
+          } else {
+            // Other user actions
+            const helpBtn = document.createElement('button');
+            helpBtn.className = 'btn btn-primary';
+            helpBtn.textContent = 'I can help';
+            helpBtn.onclick = async () => {
+              helpBtn.disabled = true;
+              await api.requests.update(reqId, { addHelper: true });
+              window.location.reload();
+            };
+            actionBtns.appendChild(helpBtn);
+          }
+        }
+
+        const helpersList = document.getElementById('helpers-list');
+        if (request.helpers.length === 0) {
+          helpersList.innerHTML = '<p class="text-sm text-light">No helpers yet. Be the first!</p>';
+        } else {
+          helpersList.innerHTML = request.helpers.map(h => `
+            <div class="helper-item">
+              <div>
+                <p><strong>${h}</strong></p>
+                <p class="text-sm" style="color:var(--color-text-light);">Helper</p>
+              </div>
+              <span class="badge badge-success">Trust 100%</span>
+            </div>
+          `).join('');
+        }
+
+      } catch(err) {
+        document.getElementById('req-title').textContent = 'Error loading request';
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>

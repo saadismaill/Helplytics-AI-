@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HelpHub AI - Explore</title>
+  <link rel="stylesheet" href="./css/styles.css">
+  <style>
+    .explore-layout {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      gap: 32px;
+      margin-top: 24px;
+    }
+    @media (max-width: 768px) {
+      .explore-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="navbar">
+      <a href="index.html" class="nav-brand">
+        <div class="brand-icon">H</div>
+        HelpHub AI
+      </a>
+      <div class="nav-links">
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+        <a href="explore.html" class="nav-link active">Explore</a>
+        <a href="create-request.html" class="btn btn-primary">Create Request</a>
+      </div>
+    </nav>
+
+    <div class="dark-card">
+      <h1>Browse help requests</h1>
+      <p>Filter by category, urgency, and skills to surface the best matches.</p>
+    </div>
+
+    <main class="explore-layout">
+      <!-- Sidebar Filters -->
+      <aside class="card" style="align-self: start;">
+        <h3 class="mb-4">Refine the feed</h3>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select id="filter-category" class="form-select">
+            <option value="">All categories</option>
+            <option value="Web Development">Web Development</option>
+            <option value="Design">Design</option>
+            <option value="Career">Career</option>
+            <option value="General">General</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Urgency</label>
+          <select id="filter-urgency" class="form-select">
+            <option value="">All urgency levels</option>
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+          </select>
+        </div>
+      </aside>
+
+      <!-- Feed -->
+      <div id="feed-container" style="display: flex; flex-direction: column; gap: 24px;">
+        <!-- Dynamically rendered items -->
+        <p>Loading requests...</p>
+      </div>
+    </main>
+  </div>
+
+  <script src="./js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const feedContainer = document.getElementById('feed-container');
+      const catFilter = document.getElementById('filter-category');
+      const urgFilter = document.getElementById('filter-urgency');
+
+      async function loadFeed() {
+        try {
+          const params = {};
+          if(catFilter.value) params.category = catFilter.value;
+          if(urgFilter.value) params.urgency = urgFilter.value;
+
+          const requests = await api.requests.getAll(params);
+          feedContainer.innerHTML = '';
+          
+          if (requests.length === 0) {
+            feedContainer.innerHTML = '<div class="card"><p>No requests found matching those filters.</p></div>';
+            return;
+          }
+
+          requests.forEach(req => {
+            const tagsHTML = req.tags.map(t => `<span class="badge badge-secondary">${t}</span>`).join(' ');
+            feedContainer.innerHTML += `
+              <div class="card">
+                <div class="d-flex items-center gap-2 mb-2">
+                  <span class="badge badge-primary">${req.category}</span>
+                  <span class="badge ${req.urgency === 'High' ? 'badge-warning' : 'badge-secondary'}">${req.urgency}</span>
+                  <span class="badge ${req.status === 'Solved' ? 'badge-success' : ''}">${req.status}</span>
+                </div>
+                <h3 class="mb-2">${req.title}</h3>
+                <p class="mb-4 text-sm" style="color: var(--color-text-light);">${req.description.substring(0, 150)}...</p>
+                <div class="mb-4 d-flex gap-2 flex-wrap">
+                  ${tagsHTML}
+                </div>
+                <div class="d-flex justify-between items-center">
+                  <span class="text-sm"><b>${req.creator ? req.creator.name : 'Unknown User'}</b> • ${req.helpers.length} helpers interested</span>
+                  <a href="request-detail.html?id=${req._id}" class="btn btn-secondary">Open details</a>
+                </div>
+              </div>
+            `;
+          });
+        } catch(err) {
+          feedContainer.innerHTML = '<div class="card"><p style="color:red;">Error loading feed.</p></div>';
+        }
+      }
+
+      catFilter.addEventListener('change', loadFeed);
+      urgFilter.addEventListener('change', loadFeed);
+
+      loadFeed();
+    });
+  </script>
+</body>
+</html>
